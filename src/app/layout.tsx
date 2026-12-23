@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, DM_Sans, JetBrains_Mono } from "next/font/google";
+import PixelCursor from "@/components/PixelCursor";
 import "./globals.css";
 
 const pixelifySans = Pixelify_Sans({
@@ -53,6 +54,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#0b0d12] text-[#f1f5f9] antialiased">
         {children}
+        <PixelCursor />
       </body>
     </html>
   );

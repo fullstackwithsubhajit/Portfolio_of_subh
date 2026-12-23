@@ -4,29 +4,42 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDownRight, ArrowRight, FileText } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
+import type { ParticleAgentState } from "@/components/ui/particle-agent";
 import ResumeModal from "./ResumeModal";
 
-const VoxelCubeCluster = dynamic(() => import("./VoxelCubeCluster"), {
-  ssr: false,
-  loading: () => (
-    <div
-      aria-hidden="true"
-      className="mx-auto flex h-[300px] w-[300px] items-center justify-center sm:h-[360px] sm:w-[360px]"
-    >
-      <div className="h-40 w-40 border border-[#22c55e]/35 bg-[#10141c]/60" />
-    </div>
-  ),
-});
+const ParticleAgent = dynamic(
+  () => import("@/components/ui/particle-agent").then((m) => m.ParticleAgent),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="flex h-[340px] w-full items-center justify-center sm:h-[420px] lg:h-[500px]"
+      >
+        <div className="h-44 w-44 rounded-full border border-white/[0.06] bg-white/[0.015]" />
+      </div>
+    ),
+  }
+);
+
+const HERO_STATES: { id: ParticleAgentState; label: string }[] = [
+  { id: "idle", label: "Idle" },
+  { id: "thinking", label: "Thinking" },
+  { id: "research", label: "Research" },
+  { id: "review", label: "Review" },
+  { id: "reading", label: "Reading" },
+];
 
 export default function HeroSection() {
   const [resumeOpen, setResumeOpen] = useState(false);
+  const [agentState, setAgentState] = useState<ParticleAgentState>("idle");
 
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] items-center px-6 pb-20 pt-28 sm:px-8"
+      className="relative flex min-h-[100svh] items-center px-6 pb-20 pt-24 sm:px-8"
     >
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-6">
         <div className="max-w-2xl">
           <p className="hero-decoration mb-4 flex items-center gap-2 font-mono text-xs text-[#22c55e] sm:text-sm">
             <span className="inline-block h-2 w-2 bg-[#22c55e]" aria-hidden="true" />
@@ -93,19 +106,48 @@ export default function HeroSection() {
           </dl>
         </div>
 
-        {/* Interactive CSS-3D Wireframe Voxel Cube Cluster */}
+        {/* Interactive WebGL Particle Agent (Resend / Linear / Raycast aesthetic) */}
         <div
-          data-parallax-speed="0.14"
+          data-parallax-speed="0.08"
           className="hero-decoration relative flex flex-col items-center"
         >
-          <VoxelCubeCluster />
-          <p className="mt-1.5 font-mono text-[11px] text-[#7c8ca3]">
-            {PROFILE.coordinates}
-          </p>
+          <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[500px]">
+            {agentState === "idle" && (
+              <ParticleAgent
+                state={agentState}
+                className="relative h-full w-full"
+              />
+            )}
+          </div>
+
+          <div
+            role="radiogroup"
+            aria-label="Particle agent state"
+            className="-mt-3 flex max-w-full flex-wrap justify-center gap-1 rounded-sm border border-white/[0.09] bg-[#10141c]/75 p-1 backdrop-blur-md"
+          >
+            {HERO_STATES.map((item) => {
+              const active = agentState === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setAgentState(item.id)}
+                  className={`rounded-sm px-2.5 py-1 font-mono text-[11px] transition-colors duration-150 ${
+                    active
+                      ? "bg-[#22c55e]/15 text-[#4ade80] border border-[#22c55e]/40"
+                      : "border border-transparent text-[#94a3b8] hover:text-[#f1f5f9]"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Minimal vertical voxel scroll line */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 md:flex"

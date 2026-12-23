@@ -27,6 +27,7 @@ interface PixelWave {
 const PARTICLE_COUNT = 42;
 const MAX_RIPPLES = 3;
 const GRID_SIZE = 64;
+const ACTIVE_CELL_SIZE = GRID_SIZE * 0.75;
 const GLOW_W = 192;
 const GLOW_H = 108;
 
@@ -68,6 +69,8 @@ export default function VoxelCanvas() {
       targetY: height * 0.35,
       active: false,
     };
+    let gridPointerX = pointer.x;
+    let gridPointerY = pointer.y;
 
     let scrollY = window.scrollY;
     let smoothScrollY = scrollY;
@@ -153,15 +156,26 @@ export default function VoxelCanvas() {
     function drawInteractiveGrid() {
       if (!pointer.active) return;
       const scrollOffset = ((smoothScrollY * 0.25) % GRID_SIZE + GRID_SIZE) % GRID_SIZE;
-      const cellX = Math.floor(pointer.x / GRID_SIZE) * GRID_SIZE;
-      const cellY = Math.floor((pointer.y + scrollOffset) / GRID_SIZE) * GRID_SIZE - scrollOffset;
+      const cellX = Math.floor(gridPointerX / GRID_SIZE) * GRID_SIZE;
+      const cellY = Math.floor((gridPointerY + scrollOffset) / GRID_SIZE) * GRID_SIZE - scrollOffset;
+      const activeInset = (GRID_SIZE - ACTIVE_CELL_SIZE) / 2;
 
       // Active block selection outline (Minecraft block highlight feel)
       ctx!.strokeStyle = "rgba(34, 197, 94, 0.32)";
       ctx!.fillStyle = "rgba(34, 197, 94, 0.045)";
       ctx!.lineWidth = 1;
-      ctx!.fillRect(cellX + 0.5, cellY + 0.5, GRID_SIZE - 1, GRID_SIZE - 1);
-      ctx!.strokeRect(cellX + 0.5, cellY + 0.5, GRID_SIZE - 1, GRID_SIZE - 1);
+      ctx!.fillRect(
+        cellX + activeInset + 0.5,
+        cellY + activeInset + 0.5,
+        ACTIVE_CELL_SIZE - 1,
+        ACTIVE_CELL_SIZE - 1
+      );
+      ctx!.strokeRect(
+        cellX + activeInset + 0.5,
+        cellY + activeInset + 0.5,
+        ACTIVE_CELL_SIZE - 1,
+        ACTIVE_CELL_SIZE - 1
+      );
 
       // Subtle neighboring cross cells
       ctx!.strokeStyle = "rgba(56, 189, 248, 0.12)";
@@ -185,6 +199,9 @@ export default function VoxelCanvas() {
       if (!staticOnly) {
         pointer.x += (pointer.targetX - pointer.x) * 0.08;
         pointer.y += (pointer.targetY - pointer.y) * 0.08;
+        const gridEase = 1 - Math.pow(0.8, dt);
+        gridPointerX += (pointer.targetX - gridPointerX) * gridEase;
+        gridPointerY += (pointer.targetY - gridPointerY) * gridEase;
         smoothScrollY += (scrollY - smoothScrollY) * 0.1;
       }
 
