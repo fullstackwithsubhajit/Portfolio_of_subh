@@ -1,0 +1,285 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-deepslate: #0b0d12;
+  --color-deepslate-mid: #10141c;
+  --color-deepslate-top: #161c28;
+  --color-hairline: rgba(255, 255, 255, 0.09);
+  --color-hairline-strong: rgba(255, 255, 255, 0.18);
+  --color-starlight: #f1f5f9;
+  --color-ash: #94a3b8;
+  --color-slate-muted: #7c8ca3;
+  --color-emerald-glow: #22c55e;
+  --color-diamond: #38bdf8;
+  --color-redstone: #ef4444;
+
+  --font-display: var(--font-pixelify-sans), var(--font-jetbrains-mono), monospace;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+:root {
+  --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  color-scheme: dark;
+}
+
+html {
+  background-color: #0b0d12;
+  color: #f1f5f9;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #0b0d12;
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: rgba(34, 197, 94, 0.28);
+  color: #f1f5f9;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Crisp deepslate block panel with subtle bevel border */
+.voxel-panel {
+  position: relative;
+  background-color: rgba(14, 18, 26, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Pixel-cyber subtle grid backdrop */
+.deepslate-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Crisp focus visibility */
+:focus-visible {
+  outline: 2px solid #22c55e;
+  outline-offset: 2px;
+}
+
+/* Corner bracket ticks on interactive voxel cards */
+.voxel-corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 200ms ease, transform 200ms var(--ease-out-expo);
+}
+
+.group:hover .voxel-corner {
+  opacity: 1;
+}
+
+/* Button micro-interactions — explicit properties only */
+.btn-voxel-primary {
+  transition:
+    transform 160ms var(--ease-out-expo),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+  box-shadow: inset 0 -2px 0 0 rgba(0, 0, 0, 0.25);
+}
+
+.btn-voxel-primary:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn-voxel-secondary {
+  transition:
+    transform 160ms var(--ease-out-expo),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.btn-voxel-secondary:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-voxel-primary:hover {
+    background-color: #4ade80;
+    transform: translateY(-1px);
+  }
+
+  .btn-voxel-secondary:hover {
+    border-color: rgba(56, 189, 248, 0.42);
+    background-color: rgba(56, 189, 248, 0.07);
+    color: #f8fafc;
+  }
+
+  .nav-link:hover {
+    color: #f8fafc;
+  }
+}
+
+.nav-link {
+  transition: color 150ms ease;
+}
+
+/* Project card tilt surface — transform & border-color only */
+.project-card-surface {
+  transition:
+    transform 240ms var(--ease-out-expo),
+    border-color 200ms ease;
+  transform-style: preserve-3d;
+}
+
+/* CSS 3D Voxel Cube geometry helpers */
+.voxel-scene {
+  perspective: 960px;
+}
+
+.voxel-cube {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.voxel-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  pointer-events: none;
+}
+
+/* Splash intro shutter animation */
+.splash-panel {
+  transition: transform 720ms var(--ease-in-out-strong);
+  will-change: transform;
+}
+
+/* Resume viewer modal entrance (never scale(0)) */
+@keyframes modal-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.resume-modal-backdrop {
+  animation: modal-backdrop-in 180ms ease-out both;
+}
+
+.resume-modal-panel {
+  animation: modal-panel-in 240ms var(--ease-out-expo) both;
+}
+
+/* Subtle caret blink on splash greeting (opacity only) */
+@keyframes caret-pulse {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.caret-blink {
+  animation: caret-pulse 900ms steps(1, end) infinite;
+}
+
+/* Hero entrance after splash finishes */
+@keyframes voxel-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes voxel-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hero-lead {
+  animation: voxel-rise 600ms var(--ease-out-expo) both;
+}
+
+.hero-support-1 {
+  animation: voxel-rise 520ms var(--ease-out-expo) 90ms both;
+}
+
+.hero-support-2 {
+  animation: voxel-rise 480ms var(--ease-out-expo) 150ms both;
+}
+
+.hero-decoration {
+  animation: voxel-fade 460ms ease-out 40ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .hero-lead,
+  .hero-support-1,
+  .hero-support-2,
+  .hero-decoration {
+    animation: voxel-fade 220ms ease-out both;
+    animation-delay: 0ms;
+    transform: none;
+  }
+
+  .caret-blink {
+    animation: none;
+    opacity: 1;
+  }
+
+  .splash-panel {
+    transition: opacity 180ms ease;
+  }
+
+  .resume-modal-backdrop,
+  .resume-modal-panel {
+    animation: modal-backdrop-in 140ms ease-out both;
+    transform: none;
+  }
+
+  .btn-voxel-primary,
+  .btn-voxel-secondary,
+  .project-card-surface {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  .btn-voxel-primary:hover,
+  .btn-voxel-primary:active,
+  .btn-voxel-secondary:active {
+    transform: none;
+  }
+}
