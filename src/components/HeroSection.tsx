@@ -111,14 +111,10 @@ export default function HeroSection() {
           data-parallax-speed="0.08"
           className="hero-decoration relative flex flex-col items-center"
         >
-          <div className="relative h-[340px] w-full sm:h-[420px] lg:h-[500px]">
-            {agentState === "idle" && (
-              <ParticleAgent
-                state={agentState}
-                className="relative h-full w-full"
-              />
-            )}
-          </div>
+          <ParticleAgent
+            state={agentState}
+            className="relative h-[340px] w-full sm:h-[420px] lg:h-[500px]"
+          />
 
           <div
             role="radiogroup"
