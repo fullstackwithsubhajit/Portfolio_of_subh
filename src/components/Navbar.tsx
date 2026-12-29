@@ -1,12 +1,30 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Github, Menu, X } from "lucide-react";
 import { NAV_LINKS, PROFILE } from "@/data/portfolio";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+
+  function resolveHref(href: string) {
+    if (href.startsWith("#") && !isHome) {
+      return `/${href}`;
+    }
+    return href;
+  }
+
+  function isActiveRoute(href: string) {
+    if (href === "/blog") {
+      return pathname === "/blog" || pathname.startsWith("/blog/");
+    }
+    return false;
+  }
 
   useEffect(() => {
     function onScroll() {
@@ -37,24 +55,55 @@ export default function Navbar() {
         aria-label="Primary navigation"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 sm:px-8"
       >
-        <a
-          href="#top"
-          className="group flex items-center gap-3 font-display text-2xl  font-bold tracking-wide text-[#f1f5f9]"
-        >
-       
-          <span>DevWithSubh</span>
-        </a>
+        {isHome ? (
+          <a
+            href="#top"
+            className="group flex items-center gap-3 font-display text-2xl font-bold tracking-wide text-[#f1f5f9]"
+          >
+            <span>DevWithSubh</span>
+          </a>
+        ) : (
+          <Link
+            href="/"
+            className="group flex items-center gap-3 font-display text-2xl font-bold tracking-wide text-[#f1f5f9]"
+          >
+            <span>DevWithSubh</span>
+          </Link>
+        )}
 
         <div className="hidden items-center gap-7 md:flex">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="nav-link font-mono text-xs text-[#94a3b8]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const href = resolveHref(link.href);
+            const active = isActiveRoute(link.href);
+            const className = active
+              ? "nav-link inline-flex items-center gap-1.5 font-mono text-xs text-[#4ade80]"
+              : "nav-link font-mono text-xs text-[#94a3b8]";
+
+            if (href.startsWith("/")) {
+              return (
+                <Link
+                  key={link.href}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={className}
+                >
+                  {active && (
+                    <span
+                      className="inline-block h-1.5 w-1.5 bg-[#22c55e]"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{link.label}</span>
+                </Link>
+              );
+            }
+
+            return (
+              <a key={link.href} href={href} className={className}>
+                {link.label}
+              </a>
+            );
+          })}
           <a
             href={PROFILE.github}
             target="_blank"
@@ -85,16 +134,44 @@ export default function Navbar() {
           className="border-t border-white/[0.09] bg-[#0b0d12]/95 px-6 pb-6 pt-4 backdrop-blur-md md:hidden"
         >
           <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                className="rounded-sm px-3 py-2.5 font-mono text-sm text-[#cbd5e1] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#22c55e]"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const href = resolveHref(link.href);
+              const active = isActiveRoute(link.href);
+              const className = active
+                ? "flex items-center gap-2 rounded-sm bg-white/[0.04] px-3 py-2.5 font-mono text-sm text-[#4ade80]"
+                : "rounded-sm px-3 py-2.5 font-mono text-sm text-[#cbd5e1] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#22c55e]";
+
+              if (href.startsWith("/")) {
+                return (
+                  <Link
+                    key={link.href}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpen(false)}
+                    className={className}
+                  >
+                    {active && (
+                      <span
+                        className="inline-block h-1.5 w-1.5 bg-[#22c55e]"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              }
+
+              return (
+                <a
+                  key={link.href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className={className}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <a
               href={PROFILE.github}
               target="_blank"

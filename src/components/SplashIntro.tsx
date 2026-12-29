@@ -4,14 +4,22 @@ import { useEffect, useState, useCallback, useRef } from "react";
 
 const TOTAL_SEGMENTS = 20;
 const FRAME_COUNT = 5;
-const LOAD_DURATION_MS = 2600;
-const HOLD_AT_COMPLETE_MS = 450;
-const EXIT_DURATION_MS = 1050;
+const FULL_LOAD_DURATION_MS = 2600;
+const FULL_HOLD_AT_COMPLETE_MS = 450;
+const FULL_EXIT_DURATION_MS = 1050;
+
+const FAST_LOAD_DURATION_MS = 420;
+const FAST_HOLD_AT_COMPLETE_MS = 80;
+const FAST_EXIT_DURATION_MS = 600;
+
+const SPLASH_SEEN_KEY = "dws_splash_seen";
 
 export default function SplashIntro() {
   const [phase, setPhase] = useState<"loading" | "exiting" | "done">("loading");
   const [progress, setProgress] = useState(0);
+  const [fastMode, setFastMode] = useState(false);
   const exitedRef = useRef(false);
+  const exitDurationRef = useRef(FULL_EXIT_DURATION_MS);
 
   const triggerExit = useCallback(() => {
     if (exitedRef.current) return;
@@ -21,7 +29,7 @@ export default function SplashIntro() {
     document.body.style.overflow = "";
     window.setTimeout(() => {
       setPhase("done");
-    }, EXIT_DURATION_MS);
+    }, exitDurationRef.current);
   }, []);
 
   useEffect(() => {
@@ -31,6 +39,19 @@ export default function SplashIntro() {
       return;
     }
 
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(SPLASH_SEEN_KEY) === "1";
+      window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+    } catch {
+      seen = false;
+    }
+
+    const loadDuration = seen ? FAST_LOAD_DURATION_MS : FULL_LOAD_DURATION_MS;
+    const holdDuration = seen ? FAST_HOLD_AT_COMPLETE_MS : FULL_HOLD_AT_COMPLETE_MS;
+    exitDurationRef.current = seen ? FAST_EXIT_DURATION_MS : FULL_EXIT_DURATION_MS;
+    if (seen) setFastMode(true);
+
     document.body.style.overflow = "hidden";
     const start = performance.now();
     let rafId = 0;
@@ -38,7 +59,7 @@ export default function SplashIntro() {
     function tick(now: number) {
       if (exitedRef.current) return;
       const elapsed = now - start;
-      const raw = Math.min(elapsed / LOAD_DURATION_MS, 1);
+      const raw = Math.min(elapsed / loadDuration, 1);
       // Slight stepped ease-out curve so 0 -> 100 feels punchy and intentional
       const eased = 1 - Math.pow(1 - raw, 2.35);
       const next = Math.min(100, Math.round(eased * 100));
@@ -47,7 +68,7 @@ export default function SplashIntro() {
       if (raw < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
-        window.setTimeout(triggerExit, HOLD_AT_COMPLETE_MS);
+        window.setTimeout(triggerExit, holdDuration);
       }
     }
 
@@ -75,6 +96,7 @@ export default function SplashIntro() {
       role="status"
       aria-live="polite"
       aria-label="Loading portfolio"
+      onClick={fastMode ? triggerExit : undefined}
       className="fixed inset-0 z-50 overflow-hidden"
     >
       {/* 5 staggered vertical deepslate shutter frames that lift UP on reveal */}
@@ -84,7 +106,8 @@ export default function SplashIntro() {
             key={i}
             style={{
               transform: isExiting ? "translate3d(0, -100%, 0)" : "translate3d(0, 0, 0)",
-              transitionDelay: isExiting ? `${i * 58}ms` : "0ms",
+              transitionDuration: fastMode ? "440ms" : "720ms",
+              transitionDelay: isExiting ? `${i * (fastMode ? 30 : 58)}ms` : "0ms",
             }}
             className="splash-panel relative h-full border-r border-white/[0.04] bg-[#090b10] last:border-r-0"
           >
