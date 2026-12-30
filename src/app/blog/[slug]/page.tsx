@@ -7,12 +7,22 @@ import Navbar from "@/components/Navbar";
 import BlogPostContent from "@/components/blog/BlogPostContent";
 import TableOfContents from "@/components/blog/TableOfContents";
 import BlogFooter from "@/components/blog/BlogFooter";
+import JsonLd from "@/components/JsonLd";
 import {
   estimateReadingTime,
   getAllPosts,
   getPostBySlug,
   type BlogAccent,
 } from "@/data/posts";
+import { PROFILE } from "@/data/portfolio";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_NAME,
+  absoluteUrl,
+  getBlogPostJsonLd,
+} from "@/lib/seo";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -44,19 +54,44 @@ export async function generateMetadata({
   const post = getPostBySlug(slug);
   if (!post) {
     return {
-      title: "Note Not Found — DevWithSubh",
+      title: "Note Not Found",
+      robots: { index: false, follow: false },
     };
   }
 
+  const canonicalPath = `/blog/${post.slug}`;
   return {
-    title: `${post.title} — DevWithSubh`,
+    title: post.title,
     description: post.summary,
+    keywords: post.tags,
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title: post.title,
+      title: `${post.title} — ${SITE_NAME}`,
       description: post.summary,
+      url: absoluteUrl(canonicalPath),
       type: "article",
       publishedTime: post.publishedAt,
+      modifiedTime: post.publishedAt,
+      authors: [PROFILE.name],
+      section: post.category,
       tags: post.tags,
+      images: [
+        {
+          url: OG_IMAGE_PATH,
+          width: OG_IMAGE_WIDTH,
+          height: OG_IMAGE_HEIGHT,
+          alt: post.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.summary,
+      creator: PROFILE.xHandle,
+      images: [OG_IMAGE_PATH],
     },
   };
 }
@@ -82,6 +117,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   return (
     <>
+      <JsonLd data={getBlogPostJsonLd(post)} />
       <VoxelBackdrop />
       <Navbar />
 

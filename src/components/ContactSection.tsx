@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Github, Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check, Copy, Github, Mail, MapPin, Phone } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 
 export default function ContactSection() {
@@ -27,7 +28,7 @@ export default function ContactSection() {
           <div data-reveal="up" className="max-w-xl">
             <p className="flex items-center gap-2 font-mono text-xs text-[#38bdf8]">
               <span className="inline-block h-1.5 w-1.5 bg-[#38bdf8]" aria-hidden="true" />
-              <span>04 / Contact</span>
+              <span>05 / Contact</span>
             </p>
             <h2 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#f1f5f9] sm:text-5xl">
               Let&apos;s build something fast and reliable.
@@ -87,6 +88,17 @@ export default function ContactSection() {
               </li>
               <li>
                 <a
+                  href={PROFILE.x}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="nav-link flex items-center gap-3 text-[#cbd5e1]"
+                >
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#38bdf8]" aria-hidden="true" />
+                  <span className="font-mono text-xs sm:text-sm">x.com / {PROFILE.xHandle}</span>
+                </a>
+              </li>
+              <li>
+                <a
                   href={`tel:${PROFILE.phone.replace(/\s+/g, "")}`}
                   className="nav-link flex items-center gap-3 text-[#cbd5e1]"
                 >
@@ -104,9 +116,22 @@ export default function ContactSection() {
 
         <div className="mt-16 flex flex-col items-start justify-between gap-3 border-t border-white/[0.08] pt-6 font-mono text-xs text-[#7c8ca3] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name}
+            © {new Date().getFullYear()} {PROFILE.name} · DevWithSubh
           </p>
-          <p>Next.js · Tailwind CSS · GSAP · CSS 3D Voxels</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/blog" className="nav-link text-[#94a3b8]">
+              Blog
+            </Link>
+            <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="nav-link text-[#94a3b8]">
+              Resume
+            </a>
+            <a href="/sitemap.xml" className="nav-link text-[#94a3b8]">
+              Sitemap
+            </a>
+            <a href="/llms.txt" className="nav-link text-[#94a3b8]">
+              llms.txt
+            </a>
+          </div>
         </div>
       </div>
     </footer>

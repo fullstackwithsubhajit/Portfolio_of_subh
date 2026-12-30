@@ -1,6 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import { Pixelify_Sans, DM_Sans, JetBrains_Mono } from "next/font/google";
 import PixelCursor from "@/components/PixelCursor";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+  getAllKeywords,
+} from "@/lib/seo";
+import { PROFILE } from "@/data/portfolio";
 import "./globals.css";
 
 const pixelifySans = Pixelify_Sans({
@@ -25,16 +36,67 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Subhajit Paramanik — Full-Stack Developer & Builder",
-  description:
-    "Portfolio of Subhajit Paramanik, B.Tech CSE student at Netaji Subhash Engineering College, Kolkata. Next.js, Tailwind CSS, Node.js, Express.js, MongoDB, Firebase, Clerk, C++, and IoT builds.",
-  authors: [{ name: "Subhajit Paramanik" }],
-  openGraph: {
-    title: "Subhajit Paramanik — Full-Stack Developer & Builder",
-    description:
-      "Full-stack web builds, Node.js/Express backends, MongoDB & Firebase databases, Clerk auth, C++, and IoT projects from Kolkata.",
-    type: "website",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s — ${SITE_NAME}`,
   },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: PROFILE.name, url: SITE_URL }],
+  creator: PROFILE.name,
+  publisher: PROFILE.name,
+  category: "technology",
+  keywords: getAllKeywords(),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    nocache: false,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: `${SITE_NAME} — ${PROFILE.name}`,
+    locale: "en_IN",
+    type: "website",
+    images: [
+      {
+        url: OG_IMAGE_PATH,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: `${PROFILE.name} — Freelance Full-Stack & Next.js Developer (${SITE_URL})`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    creator: PROFILE.xHandle,
+    images: [OG_IMAGE_PATH],
+  },
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {

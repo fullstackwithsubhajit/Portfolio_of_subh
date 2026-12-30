@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
 
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
+
   // Strip console.* calls in production builds
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",

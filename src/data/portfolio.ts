@@ -28,15 +28,17 @@ export interface EducationItem {
 export const PROFILE = {
   name: "Subhajit Paramanik",
   shortName: "Subhajit",
-  role: "Full-Stack Developer & Builder",
+  role: "Freelance Full-Stack Developer & Builder",
   headline: "Shipping fast web interfaces, Node.js backends, and connected hardware.",
-  bio: "B.Tech Computer Science Engineering student at Netaji Subhash Engineering College, Kolkata. I build responsive Next.js interfaces, wire them to Node.js/Express backends with MongoDB, Firebase, and Clerk auth, and solve problems in C++.",
+  bio: "Freelance full-stack web developer and B.Tech CSE student at Netaji Subhash Engineering College, Kolkata. I build responsive Next.js interfaces, wire them to Node.js/Express backends with MongoDB, Firebase, and Clerk auth, configure technical SEO, and solve problems in C++.",
   location: "Kolkata, West Bengal",
   coordinates: "X: 22.57 · Z: 88.36 · KOLKATA",
   email: "devwithsubhajit@gmail.com",
   phone: "+91 8617212357",
   github: "https://github.com/fullstackwithsubhajit",
   githubHandle: "github.com/fullstackwithsubhajit",
+  x: "https://x.com/devwithsubhajit",
+  xHandle: "@devwithsubhajit",
 } as const;
 
 export const NAV_LINKS = [

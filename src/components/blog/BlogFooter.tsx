@@ -43,9 +43,16 @@ export default function BlogFooter() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-white/[0.07] pt-5 font-mono text-xs text-[#7c8ca3] sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {PROFILE.name}
+            © {new Date().getFullYear()} {PROFILE.name} · DevWithSubh
           </p>
-          <p>Next.js · Tailwind CSS · GSAP · CSS 3D Voxels</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="/sitemap.xml" className="nav-link text-[#94a3b8]">
+              Sitemap
+            </a>
+            <a href="/llms.txt" className="nav-link text-[#94a3b8]">
+              llms.txt
+            </a>
+          </div>
         </div>
       </div>
     </footer>

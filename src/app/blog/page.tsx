@@ -6,17 +6,45 @@ import ScrollChoreography from "@/components/ScrollChoreography";
 import Navbar from "@/components/Navbar";
 import BlogIndexClient from "@/components/blog/BlogIndexClient";
 import BlogFooter from "@/components/blog/BlogFooter";
+import JsonLd from "@/components/JsonLd";
 import { getAllCategories, getAllPosts } from "@/data/posts";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
+  OG_IMAGE_WIDTH,
+  SITE_NAME,
+  absoluteUrl,
+  getBlogIndexJsonLd,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Blog & Security Notes — DevWithSubh",
+  title: "Blog & Security Notes",
   description:
     "Practical engineering notes, Next.js guides, and web security cheat sheets by Subhajit Paramanik.",
+  alternates: {
+    canonical: "/blog",
+  },
   openGraph: {
-    title: "Blog & Security Notes — DevWithSubh",
+    title: `Blog & Security Notes — ${SITE_NAME}`,
     description:
       "Practical engineering notes, Next.js guides, and web security cheat sheets by Subhajit Paramanik.",
+    url: absoluteUrl("/blog"),
     type: "website",
+    images: [
+      {
+        url: OG_IMAGE_PATH,
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT,
+        alt: `Blog & Security Notes — ${SITE_NAME}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Blog & Security Notes — ${SITE_NAME}`,
+    description:
+      "Practical engineering notes, Next.js guides, and web security cheat sheets by Subhajit Paramanik.",
+    images: [OG_IMAGE_PATH],
   },
 };
 
@@ -26,6 +54,7 @@ export default function BlogIndexPage() {
 
   return (
     <>
+      <JsonLd data={getBlogIndexJsonLd()} />
       <VoxelBackdrop />
       <ScrollChoreography />
       <Navbar />
