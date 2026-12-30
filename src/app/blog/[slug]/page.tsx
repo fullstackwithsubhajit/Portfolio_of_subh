@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 import VoxelBackdrop from "@/components/VoxelBackdrop";
 import Navbar from "@/components/Navbar";
 import BlogPostContent from "@/components/blog/BlogPostContent";
@@ -141,6 +141,11 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               >
                 <span className={`h-1.5 w-1.5 ${accent.dot}`} aria-hidden="true" />
                 <span>{post.category}</span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#7c8ca3]">
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{PROFILE.name}</span>
               </span>
 
               <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#7c8ca3]">

@@ -2,7 +2,8 @@ export type BlogAccent = "emerald" | "diamond" | "redstone";
 
 export type BlogCategory = "Web Security" | "Next.js" | "Backend" | "Notes";
 
-export type CodeLanguage = "js" | "ts" | "bash" | "json" | "text";
+export type CodeLanguage = "js" | "ts" | "bash" | "json" | "text" | "python";
+export type CodeTone = "default" | "vulnerable" | "safe";
 
 export interface InlineSegment {
   type: "text" | "code" | "strong" | "em" | "link";
@@ -45,6 +46,12 @@ export type BlogBlock =
       filename?: string;
       label?: string;
       code: string;
+      tone?: CodeTone;
+    }
+  | {
+      type: "subheading";
+      text: string;
+      accent?: BlogAccent;
     };
 
 export interface BlogSection {
@@ -414,6 +421,402 @@ export default nextConfig;`,
       ],
     },
   },
+  {
+    slug: "api-security-mass-assignment-sspp",
+    title:
+      "API Security Deep Dive: Mass Assignment & Server-Side Parameter Pollution (With Code Fixes)",
+    summary:
+      "A practical guide to two API logic flaws: mass assignment in profile and account updates, and server-side parameter pollution in internal HTTP requests.",
+    category: "Web Security",
+    tags: ["cybersecurity", "safe webapp"],
+    publishedAt: "2026-12-31",
+    displayDate: "Dec 31, 2026",
+    accent: "redstone",
+    featured: true,
+    intro: [
+      [
+        t("Modern web apps and custom APIs often connect several layers: a Next.js or browser client, Node.js/Express or Django routes, databases, and internal services. The convenience of frameworks can hide a serious assumption: "),
+        b("the user input is trustworthy"),
+        t("."),
+      ],
+      [
+        t("A polished frontend does not make an API secure. When an endpoint binds request data directly to objects or interpolates it into server-side URLs, a small payload change can alter application behavior, authorization, or the data returned by an internal service."),
+      ],
+    ],
+    sections: [
+      {
+        id: "mass-assignment",
+        index: "01",
+        heading: "Vulnerability #1: Mass Assignment (Auto-Binding)",
+        accent: "redstone",
+        blocks: [
+          {
+            type: "paragraph",
+            segments: [
+              t("Mass assignment happens when a framework or ORM automatically maps fields from a request into a model. A developer may intend to update a biography, but the same object also contains an "),
+              c("isAdmin"),
+              t(", "),
+              c("role"),
+              t(", "),
+              c("walletBalance"),
+              t(", or "),
+              c("verified"),
+              t(" field. If model binding has no allowlist, the attacker-supplied field can become a real database update."),
+            ],
+          },
+          {
+            type: "callout",
+            variant: "danger",
+            title: "Real-world impact",
+            segments: [
+              t("For "),
+              c("PATCH /api/user/profile"),
+              t(' with a body of '),
+              c('{"bio":"Hello","isAdmin":true}'),
+              t(", a vulnerable route can promote a normal account to an administrator. The same flaw can inflate balances, change an owner ID, bypass paid states, or overwrite sensitive lifecycle fields."),
+            ],
+          },
+          {
+            type: "subheading",
+            text: "Vulnerable Express code",
+            accent: "redstone",
+          },
+          {
+            type: "code",
+            language: "js",
+            filename: "routes/profile.js",
+            label: "Express",
+            tone: "vulnerable",
+            code: `app.patch("/api/user/profile", async (req, res) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    req.body,
+    { new: true }
+  );
+
+  res.json(user);
+});`,
+          },
+          {
+            type: "paragraph",
+            segments: [
+              t("Passing "),
+              c("req.body"),
+              t(" directly is convenient, but the API exposes every field the ORM accepts. Explicit destructuring is a small but important boundary: read only fields the endpoint is authorized to update."),
+            ],
+          },
+          {
+            type: "subheading",
+            text: "Safe Express code",
+            accent: "emerald",
+          },
+          {
+            type: "code",
+            language: "js",
+            filename: "routes/profile.js",
+            label: "Allowlist",
+            tone: "safe",
+            code: `app.patch("/api/user/profile", async (req, res) => {
+  const { bio } = req.body;
+
+  const isValidBio =
+    typeof bio === "string" && bio.length <= 500;
+
+  if (!isValidBio) {
+    return res.status(400).json({ error: "Invalid bio" });
+  }
+
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { bio },
+    { new: true, runValidators: true }
+  );
+
+  res.json({ bio: user.bio });
+});`,
+          },
+          {
+            type: "callout",
+            variant: "tip",
+            title: "Framework-specific hardening",
+            items: [
+              {
+                lead: "Next.js App Router:",
+                body: [
+                  t(" validate JSON inside the route handler with Zod. Parse once, reject unknown keys with "),
+                  c("z.object({ bio: z.string().max(500) }).strict()"),
+                  t(", then pass only parsed data to the database."),
+                ],
+              },
+              {
+                lead: "Django REST Framework:",
+                body: [
+                  t(" never use "),
+                  c("fields = '__all__'"),
+                  t(" for a writable profile serializer. Use "),
+                  c("fields = ['bio']"),
+                  t(" and keep role, balance, owner, and verification fields read-only or outside the public serializer."),
+                ],
+              },
+            ],
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            title: "Quick bug bounty checklist",
+            items: [
+              {
+                lead: "Compare collection and object responses:",
+                body: [
+                  t(" send extra fields to "),
+                  c("GET"),
+                  t(", "),
+                  c("POST"),
+                  t(", and "),
+                  c("PATCH"),
+                  t(" requests; compare whether hidden fields appear or change behavior."),
+                ],
+              },
+              {
+                lead: "Test privileged and financial fields:",
+                body: [
+                  t(" with authorization in mind, probe role, owner, status, price, balance, coupon, and paid fields on profile, checkout, and order endpoints."),
+                ],
+              },
+              {
+                lead: "Review state transitions:",
+                body: [
+                  t(" check whether a cart or order response can be reused after changing its amount or status, and report only against systems you are authorized to test."),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "server-side-parameter-pollution",
+        index: "02",
+        heading: "Vulnerability #2: Server-Side Parameter Pollution (SSPP)",
+        accent: "diamond",
+        blocks: [
+          {
+            type: "paragraph",
+            segments: [
+              t("Server-side parameter pollution occurs when a backend copies unencoded user input into a request for another server or internal API. The boundary is easy to miss because the browser may receive only ordinary JSON while the server constructs a malicious second URL."),
+            ],
+          },
+          {
+            type: "callout",
+            variant: "info",
+            title: "Example request chain",
+            segments: [
+              t("A public route receives "),
+              c("/userSearch?name=peter"),
+              t(" and calls an internal API with "),
+              c("/users/search?name=peter&publicProfile=true"),
+              t(". If the public "),
+              c("name"),
+              t(" value is interpolated without encoding, a special character can change the internal query's meaning."),
+            ],
+          },
+          {
+            type: "subheading",
+            text: "Attack vectors",
+            accent: "diamond",
+          },
+          {
+            type: "list",
+            items: [
+              [
+                b("Override parameters with URL-encoded &: "),
+                t("sending "),
+                c("peter%26publicProfile=false"),
+                t(" can become two server-side parameters when decoded, potentially overriding "),
+                c("publicProfile=true"),
+                t("."),
+              ],
+              [
+                b("Truncate with URL-encoded #: "),
+                t("sending "),
+                c("peter%23"),
+                t(" may introduce a fragment marker or truncate downstream parsing, depending on how each URL parser handles it."),
+              ],
+              [
+                b("Inject unintended parameters: "),
+                t("an encoded value such as "),
+                c("peter%26field=email%23"),
+                t(" can introduce "),
+                c("field=email"),
+                t(" and alter which data the internal service selects or filters."),
+              ],
+            ],
+          },
+          {
+            type: "subheading",
+            text: "Vulnerable fetch code",
+            accent: "redstone",
+          },
+          {
+            type: "code",
+            language: "js",
+            filename: "services/userSearch.js",
+            label: "Concatenation",
+            tone: "vulnerable",
+            code: `const name = req.query.name;
+
+// Unsafe: user input becomes URL syntax.
+const internalUrl =
+  "http://internal/users/search?name=" +
+  name +
+  "&publicProfile=true";
+
+const response = await fetch(internalUrl);`,
+          },
+          {
+            type: "subheading",
+            text: "Safe fetch code",
+            accent: "emerald",
+          },
+          {
+            type: "code",
+            language: "js",
+            filename: "services/userSearch.js",
+            label: "Structured params",
+            tone: "safe",
+            code: `const name = String(req.query.name ?? "");
+
+if (!name || name.length > 100) {
+  return res.status(400).json({ error: "Invalid name" });
+}
+
+const internalUrl = new URL(
+  "/users/search",
+  "http://internal"
+);
+internalUrl.search = new URLSearchParams({
+  name,
+  publicProfile: "true",
+}).toString();
+
+const response = await fetch(internalUrl);`,
+          },
+          {
+            type: "paragraph",
+            segments: [
+              t("Using "),
+              c("URLSearchParams"),
+              t(" or "),
+              c("encodeURIComponent(name)"),
+              t(" keeps "),
+              c("&"),
+              t(" and "),
+              c("#"),
+              t(" inside the value instead of treating them as URL syntax. In Python, prefer "),
+              c("requests.get(url, params={\"name\": name, \"publicProfile\": \"true\"})"),
+              t(" so the HTTP library encodes and serializes each key/value pair."),
+            ],
+          },
+          {
+            type: "code",
+            language: "python",
+            filename: "services/user_search.py",
+            label: "Python",
+            tone: "safe",
+            code: `import requests
+
+response = requests.get(
+    "http://internal/users/search",
+    params={
+        "name": name,
+        "publicProfile": "true",
+    },
+    timeout=5,
+)`,
+          },
+          {
+            type: "callout",
+            variant: "warning",
+            title: "Burp Suite testing checklist",
+            items: [
+              {
+                lead: "Encode and compare:",
+                body: [
+                  t(" test both an unencoded "),
+                  c("&"),
+                  t(" and an encoded "),
+                  c("%26"),
+                  t(" in the same input position, then compare status, data, and timing."),
+                ],
+              },
+              {
+                lead: "Try a fragment marker:",
+                body: [
+                  t(" send "),
+                  c("%23"),
+                  t(" and observe whether downstream filtering or response content changes."),
+                ],
+              },
+              {
+                lead: "Test parameter injection:",
+                body: [
+                  t(" try a payload such as "),
+                  c("peter%26field=email%23"),
+                  t(" and verify that no unintended field or parameter reaches the internal API."),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: "safe-webapp-checklist",
+        index: "03",
+        heading: "Takeaway: Building Safe Web Apps",
+        accent: "emerald",
+        blocks: [
+          {
+            type: "callout",
+            variant: "tip",
+            title: "Four-point checklist",
+            items: [
+              {
+                lead: "Allowlist fields:",
+                body: [
+                  t(" bind only explicitly permitted properties, and keep roles, balances, owners, and statuses outside public update inputs."),
+                ],
+              },
+              {
+                lead: "Validate schemas:",
+                body: [
+                  t(" use Zod, a framework serializer, or another strict schema to validate types, lengths, and unknown keys before data reaches a database or service."),
+                ],
+              },
+              {
+                lead: "Never concatenate URLs:",
+                body: [
+                  t(" use "),
+                  c("URLSearchParams"),
+                  t(", structured URL APIs, or HTTP-client parameter objects rather than manual query-string concatenation."),
+                ],
+              },
+              {
+                lead: "Review AI-generated API routes:",
+                body: [
+                  t(" generated code often uses direct auto-binding or string interpolation. Treat it as untrusted code and verify authorization, validation, and URL construction."),
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+    takeaway: {
+      title: "Build it defensively",
+      segments: [
+        t("Allowlists and schemas protect application state; structured URL parameters protect server-side request boundaries. Test both paths as an attacker would, with explicit authorization and safe lab or production-approved targets."),
+      ],
+    },
+  },
 ];
 
 export function getAllPosts(): BlogPost[] {
@@ -456,6 +859,8 @@ export function estimateReadingTime(post: BlogPost): number {
     for (const block of section.blocks) {
       if (block.type === "paragraph") {
         words += countSegmentWords(block.segments);
+      } else if (block.type === "subheading") {
+        words += countWords(block.text);
       } else if (block.type === "list") {
         for (const item of block.items) words += countSegmentWords(item);
       } else if (block.type === "risk-list") {

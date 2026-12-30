@@ -22,7 +22,11 @@ export default function BlogIndexClient({
     const set = new Set<string>(["All", ...categories]);
     for (const post of posts) {
       for (const tag of post.tags) {
-        if (tag === "Web Security" || tag === "Next.js") {
+        if (
+          tag === "Web Security" ||
+          tag === "Next.js" ||
+          tag === "cybersecurity"
+        ) {
           set.add(tag);
         }
       }

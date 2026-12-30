@@ -183,6 +183,22 @@ function CalloutBlock({
 
 function renderBlock(block: BlogBlock, key: string) {
   switch (block.type) {
+    case "subheading": {
+      const subAccent = ACCENT_MAP[block.accent ?? "diamond"];
+      return (
+        <h3
+          key={key}
+          className="mt-8 mb-3 flex items-center gap-2.5 font-display text-xl font-bold tracking-tight text-[#f1f5f9] sm:text-2xl"
+        >
+          <span
+            aria-hidden="true"
+            className={`inline-block h-1.5 w-1.5 shrink-0 ${subAccent.dot}`}
+          />
+          <span>{block.text}</span>
+        </h3>
+      );
+    }
+
     case "paragraph":
       return (
         <p
@@ -279,6 +295,7 @@ function renderBlock(block: BlogBlock, key: string) {
           language={block.language}
           filename={block.filename}
           label={block.label}
+          tone={block.tone}
         />
       );
   }
