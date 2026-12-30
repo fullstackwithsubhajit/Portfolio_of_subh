@@ -87,21 +87,14 @@ Built with Next.js App Router, React 19, TypeScript, Tailwind CSS v4, GSAP Scrol
 <p align="center">
   <img src="docs/screenshots/contact.png" alt="Contact footer with one-click email copy and links" width="100%" />
   <br />
-  <sub><strong>05 / Contact</strong> — Direct mailto action, one-click clipboard copy with feedback state, GitHub, X, phone, location card, and quick crawl links.</sub>
+  <sub><strong>05 / Contact</strong> — Direct mailto action, one-click clipboard copy with feedback state, GitHub, X, location card, and quick crawl links.</sub>
 </p>
 
-<table>
-  <tr>
-    <td width="64%" valign="top">
-      <img src="docs/screenshots/resume-modal.png" alt="Inline PDF Resume modal viewer" width="100%" />
-      <p align="center"><sub><strong>Inline Resume Modal</strong> — Same-origin <code>/resume.pdf</code> preview with Escape-key dismissal, Open Tab, and Download CV buttons.</sub></p>
-    </td>
-    <td width="36%" valign="top">
-      <img src="docs/screenshots/mobile-hero.png" alt="Mobile responsive layout of the Hero section" width="100%" />
-      <p align="center"><sub><strong>Mobile View</strong> — Responsive typography, collapsible navigation drawer, and touch-friendly controls.</sub></p>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/screenshots/mobile-hero.png" alt="Mobile responsive layout of the Hero section" width="360" />
+  <br />
+  <sub><strong>Mobile View</strong> — Responsive typography, collapsible navigation drawer, and touch-friendly controls.</sub>
+</p>
 
 ### Field Notes & Technical Blog (`/blog`)
 

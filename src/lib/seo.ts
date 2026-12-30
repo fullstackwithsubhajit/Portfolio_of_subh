@@ -40,7 +40,7 @@ export const FREELANCE_FAQS = [
   {
     question: "How can I hire or contact Subhajit Paramanik?",
     answer:
-      "Email devwithsubhajit@gmail.com, call +91 8617212357, or reach out via GitHub (github.com/fullstackwithsubhajit) and X (@devwithsubhajit). Based in Kolkata, West Bengal, India, and open to remote projects worldwide.",
+      "Email devwithsubhajit@gmail.com or reach out via GitHub (github.com/fullstackwithsubhajit) and X (@devwithsubhajit). Based in Kolkata, West Bengal, India, and open to remote projects worldwide.",
   },
 ] as const;
 
@@ -112,7 +112,6 @@ export function getHomeJsonLd() {
         url: SITE_URL,
         image: absoluteUrl(OG_IMAGE_PATH),
         email: `mailto:${PROFILE.email}`,
-        telephone: PROFILE.phone.replace(/\s+/g, ""),
         jobTitle: "Freelance Full-Stack & Next.js Developer",
         description: PROFILE.bio,
         address: {
@@ -177,7 +176,6 @@ export function getHomeJsonLd() {
         description:
           "Freelance Next.js frontend engineering, Node.js/Express backends, MongoDB/Firebase databases, Clerk authentication, technical SEO, and IoT prototyping by Subhajit Paramanik.",
         email: PROFILE.email,
-        telephone: PROFILE.phone.replace(/\s+/g, ""),
         founder: { "@id": PERSON_ID },
         address: {
           "@type": "PostalAddress",

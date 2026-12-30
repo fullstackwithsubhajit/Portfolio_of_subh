@@ -11,7 +11,6 @@
 - **Location:** Kolkata, West Bengal, India (Remote worldwide)
 - **Availability:** Open for freelance Next.js frontends, Node.js/Express backends, MongoDB/Firebase databases, Clerk authentication, technical SEO, and startup/student collaborations.
 - **Email:** devwithsubhajit@gmail.com
-- **Phone:** +91 8617212357
 - **GitHub:** https://github.com/fullstackwithsubhajit
 - **X (Twitter):** https://x.com/devwithsubhajit
 - **Resume:** https://realsubh.dev/resume.pdf

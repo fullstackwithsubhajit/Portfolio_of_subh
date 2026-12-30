@@ -34,7 +34,6 @@ export const PROFILE = {
   location: "Kolkata, West Bengal",
   coordinates: "X: 22.57 · Z: 88.36 · KOLKATA",
   email: "devwithsubhajit@gmail.com",
-  phone: "+91 8617212357",
   github: "https://github.com/fullstackwithsubhajit",
   githubHandle: "github.com/fullstackwithsubhajit",
   x: "https://x.com/devwithsubhajit",

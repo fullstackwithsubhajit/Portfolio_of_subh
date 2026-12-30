@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, Copy, Github, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Github, Mail, MapPin } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 
 export default function ContactSection() {
@@ -95,15 +95,6 @@ export default function ContactSection() {
                 >
                   <ArrowUpRight className="h-4 w-4 shrink-0 text-[#38bdf8]" aria-hidden="true" />
                   <span className="font-mono text-xs sm:text-sm">x.com / {PROFILE.xHandle}</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${PROFILE.phone.replace(/\s+/g, "")}`}
-                  className="nav-link flex items-center gap-3 text-[#cbd5e1]"
-                >
-                  <Phone className="h-4 w-4 shrink-0 text-[#22c55e]" aria-hidden="true" />
-                  <span className="font-mono text-xs sm:text-sm">{PROFILE.phone}</span>
                 </a>
               </li>
               <li className="flex items-center gap-3 text-[#94a3b8]">

@@ -1,5 +1,5 @@
 Subhajit Paramanik
-Kolkata, West Bengal | +91 8617212357 | devwithsubhajit@gmail.com | github.com/fullstackwithsubhajit
+Kolkata, West Bengal | devwithsubhajit@gmail.com | github.com/fullstackwithsubhajit
 
 Education
 Netaji Subhash Engineering College — Kolkata, West Bengal
